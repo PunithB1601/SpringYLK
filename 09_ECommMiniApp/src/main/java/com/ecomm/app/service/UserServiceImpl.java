@@ -13,6 +13,8 @@ import com.ecomm.app.repository.UserRepository;
 import com.ecomm.app.request.LoginRequest;
 import com.ecomm.app.request.RoleCreationRequest;
 import com.ecomm.app.request.UserRegisterRequest;
+import com.ecomm.app.runner.Admin;
+import com.ecomm.app.runner.Customer;
 
 @Service
 public class UserServiceImpl implements UserService {
@@ -33,7 +35,7 @@ public class UserServiceImpl implements UserService {
 		User existing=urepo.findByEmail(request.getEmail()).orElse(null);
 		
 		//Validate RoleName (CUSTOMER).
-		Role existingRole=rrepo.findByRoleName(RoleName.CUSTOMER).orElse(null);
+		Role existingRole=rrepo.findByRoleName(request.getRoleName()).orElse(null);
 		
 		//Create two variable, one is user and profile.
 		User user=null;
@@ -91,7 +93,22 @@ public class UserServiceImpl implements UserService {
 	public User login(LoginRequest request) {
 		
 		//First, validate the user by using email.
+		User existingUser=urepo.findByEmail(request.getEmail()).orElse(null);
 		
+		if(existingUser!=null) {
+			if(existingUser.getPassword().equals(request.getPassword())) {
+				if(existingUser.getRole().getRoleName().equals(RoleName.ADMIN)) {
+					Admin.admin(existingUser);
+				}
+				else if(existingUser.getRole().getRoleName().equals(RoleName.SELLER)) {
+					//SELLER LOGIN
+				}
+				else {
+					Customer.customer(existingUser);
+				}
+			}
+			
+		}
 		//Verify his password (req.getPass()=exis.getPass())
 		
 		//if role of user is admin, call Admin.admin()
