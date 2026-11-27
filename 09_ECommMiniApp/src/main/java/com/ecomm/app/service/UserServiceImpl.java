@@ -16,6 +16,8 @@ import com.ecomm.app.request.UserRegisterRequest;
 import com.ecomm.app.runner.Admin;
 import com.ecomm.app.runner.Customer;
 
+import jakarta.transaction.Transactional;
+
 @Service
 public class UserServiceImpl implements UserService {
 
@@ -28,6 +30,7 @@ public class UserServiceImpl implements UserService {
 	@Autowired
 	private ProfileRepository prepo;
 	
+	@Transactional
 	@Override
 	public User createUser(UserRegisterRequest request) {
 		

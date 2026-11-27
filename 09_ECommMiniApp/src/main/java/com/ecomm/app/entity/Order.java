@@ -38,6 +38,6 @@ public class Order {
 	@OneToOne(mappedBy = "order")
 	private Payment payment;
 	
-	@OneToMany(mappedBy = "order", fetch=FetchType.LAZY)
+	@OneToMany(mappedBy = "order")
 	private List<OrderItem> orderItems;
 }

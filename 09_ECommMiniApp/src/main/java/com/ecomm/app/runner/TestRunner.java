@@ -68,7 +68,9 @@ public class TestRunner implements CommandLineRunner {
 	@Override
 	public void run(String... args) throws Exception {
 
-		System.out.println(urepo.findById(1).orElse(null).getProfile());
+		System.out.println(urepo.findById(1).orElse(null).getRole().getRoleName());
+		
+		urepo.findById(1).orElse(null).getOrders().forEach(o->System.out.println(o.getOrderId()));
 		
 		
 		
