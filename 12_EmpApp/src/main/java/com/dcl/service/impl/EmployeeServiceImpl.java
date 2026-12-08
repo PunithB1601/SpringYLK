@@ -15,8 +15,12 @@ public class EmployeeServiceImpl implements EmployeeService {
 	@Autowired
 	private EmployeeRepository erepo;
 	
+	@Autowired
+	private EmailService eservice;
+	
 	@Override
 	public Employee addEmployee(Employee e) {
+		eservice.registerEmail(e.getEmpName(), e.getEmpMailId());
 		return erepo.save(e);
 
 	}
