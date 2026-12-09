@@ -29,6 +29,7 @@ public class UserServiceImpl implements UserService {
 		user=urepo.save(user);
 		UserDto dto=mapper.map(user, UserDto.class);
 		return dto;
+	//	return mapper.map(urepo.save(mapper.map(request, User.class)),UserDto.class);
 	}
 
 	@Override
