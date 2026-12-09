@@ -4,10 +4,12 @@ import java.util.List;
 
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import com.dcl.dto.UserDto;
 import com.dcl.entity.User;
+import com.dcl.exception.AppException;
 import com.dcl.repository.UserRepository;
 import com.dcl.request.UserLoginRequest;
 import com.dcl.request.UserRegisterRequest;
@@ -25,6 +27,13 @@ public class UserServiceImpl implements UserService {
 	
 	@Override
 	public UserDto signup(UserRegisterRequest request) {
+		
+		//whether already email is present or not
+		User existing=urepo.findByEmail(request.getEmail()).orElse(null);
+		if(existing!=null) {
+			throw new AppException("Email Id already exists!", HttpStatus.CONFLICT);
+		}
+		
 		User user=mapper.map(request, User.class);
 		user=urepo.save(user);
 		UserDto dto=mapper.map(user, UserDto.class);
@@ -37,14 +46,13 @@ public class UserServiceImpl implements UserService {
 		
 		//Email Validation
 		User existing=urepo.findByEmail(request.getEmail()).orElse(null);
-		
 		if(existing==null) {
-			throw new RuntimeException("Invalid Email Id!");
+			throw new AppException("Invalid Email Id!",HttpStatus.BAD_REQUEST);
 		}
 		
 		//Password Validation
 		if(!existing.getPassword().equals(request.getPassword())) {
-			throw new RuntimeException("Invalid Password");
+			throw new AppException("Invalid Password",HttpStatus.BAD_REQUEST);
 		}
 		
 		UserDto dto=new UserDto();
@@ -60,7 +68,7 @@ public class UserServiceImpl implements UserService {
 		User user=urepo.findById(userId).orElse(null);
 		
 		if(user==null) {
-			throw new RuntimeException("User not found!");
+			throw new AppException("User not found!",HttpStatus.NOT_FOUND);
 		}
 		
 		UserDto dto=new UserDto();
