@@ -7,9 +7,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
+import com.dcl.dto.ProfileDto;
 import com.dcl.dto.UserDto;
+import com.dcl.entity.Profile;
 import com.dcl.entity.User;
 import com.dcl.exception.AppException;
+import com.dcl.repository.ProfileRepository;
 import com.dcl.repository.UserRepository;
 import com.dcl.request.UserLoginRequest;
 import com.dcl.request.UserRegisterRequest;
@@ -25,6 +28,9 @@ public class UserServiceImpl implements UserService {
 	@Autowired
 	private UserRepository urepo;
 	
+	@Autowired
+	private ProfileRepository prepo;
+	
 	@Override
 	public UserDto signup(UserRegisterRequest request) {
 		
@@ -36,7 +42,15 @@ public class UserServiceImpl implements UserService {
 		
 		User user=mapper.map(request, User.class);
 		user=urepo.save(user);
+		
+		Profile p=mapper.map(request, Profile.class);
+		p.setUser(user);
+		p=prepo.save(p);
+		
+		ProfileDto pdto=mapper.map(p, ProfileDto.class);
+		
 		UserDto dto=mapper.map(user, UserDto.class);
+		dto.setPdto(pdto);
 		return dto;
 	//	return mapper.map(urepo.save(mapper.map(request, User.class)),UserDto.class);
 	}
